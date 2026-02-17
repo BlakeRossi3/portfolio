@@ -1,11 +1,197 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import BaseLayout     from "../layouts/Layout.astro";
+import { work }       from "../data/work";
+import HeaderAdaptive from "../components/HeaderAdaptive.astro";
+import WorkCardMinimal from "../components/WorkCardMinimal.astro";
+import ProjectDetail   from "../components/ProjectDetail.astro";
+import HeroSection     from "../components/motion/HeroSection.astro";
+import TechMarquee     from "../components/TechMarquee";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// ─── static image imports (Vite resolves & hashes at build time) ─────────────
+// Lionheart
+import LH_Home     from "../assets/Lionheart/Lionheart_Home.png";
+import LH_Activity from "../assets/Lionheart/Lionheart_Activity.png";
+import LH_Chat     from "../assets/Lionheart/Lionheart_Chat.png";
+import LH_Injury   from "../assets/Lionheart/Lionheart_Injury.png";
+
+// NHL
+import NHL_Logo    from "../assets/NHL/NHL_Logo.png";
+import NHL_Lookup  from "../assets/NHL/NHL_LookupPage.png";
+import NHL_Lookup2 from "../assets/NHL/LookupPage2.png";
+import NHL_Logo2   from "../assets/NHL/NHL_Logo2.webp";
+
+// Astro Outlaw
+import AO_Game   from "../assets/AstroOutlaw/bfcb72ef-5d11-44d4-89f4-a42f1c46cc6c_rw_1200.jpeg";
+import AO_Shop   from "../assets/AstroOutlaw/Shop.png";
+import AO_NPC    from "../assets/AstroOutlaw/npc1.png";
+import AO_Enemy  from "../assets/AstroOutlaw/BasicEnemyShip.png";
+import AO_Enemy2 from "../assets/AstroOutlaw/EnemyShip2.png";
+
+// RESET
+import R_Title        from "../assets/Reset/Reset_Title.png";
+import R_Gameplay     from "../assets/Reset/Reset_Gameplay.png";
+import R_Enemies      from "../assets/Reset/Reset_Enemies.png";
+import R_TowerUI      from "../assets/Reset/Reset_TowerUI.png";
+import R_Aspects      from "../assets/Reset/Aspects.png";
+import R_TowerFiring  from "../assets/Reset/Tower_Firing.png";
+import R_Inferno      from "../assets/Reset/inferno.png";
+import R_Laser        from "../assets/Reset/laser.png";
+import R_Wall         from "../assets/Reset/wall.png";
+
+// No Signal
+import NS_Menu       from "../assets/No Signal/No_Signal_main_menu.png";
+import NS_Background from "../assets/No Signal/No_signal_background.png";
+import NS_Win        from "../assets/No Signal/no_signal_game_win_.png";
+
+// Web Dev Fun
+import WD_Spiral   from "../assets/WebDev/Screenshot 2026-02-05 112030.png";
+import WD_Abstract from "../assets/WebDev/77fe504d-0fdc-4321-9f83-f4b1790e2f64_rw_1200.png";
+
+// ─── ability carousel items (Reset) ──────────────────────────────────────────
+const resetAbilities = [
+  {
+    image: R_Inferno.src,
+    title: "Inferno",
+    description:
+      "Area-over-time damage that punishes clustered enemies. As it levels up, the radius expands and damage intensifies — turning a small campfire into a raging firestorm.",
+  },
+  {
+    image: R_Wall.src,
+    title: "Wall",
+    description:
+      "Blocks enemies in their tracks for a set duration. Upgrading it extends the block time, buying your towers precious seconds to thin the horde before they break through.",
+  },
+  {
+    image: R_Laser.src,
+    title: "Railgun",
+    description:
+      "The most expensive ability — and worth every coin. Fires a massive blast in a large radius, dealing devastating damage. Perfect for wiping out entire waves when things spiral out of control.",
+  },
+];
+
+// ─── image map: slug → { hero, gallery[] } ──────────────────────────────────
+// .src extracts the final URL string at build time so child components
+// only receive plain strings (no ImageMetadata objects crossing the boundary).
+const imageMap: Record<string, {
+  hero: string;
+  gallery: string[];
+  heroFit?: string;
+  heroPosition?: string;
+  abilityImages?: typeof resetAbilities;
+}> = {
+  lionheart: {
+    hero:    LH_Home.src,
+    gallery: [LH_Home.src, LH_Activity.src, LH_Chat.src, LH_Injury.src],
+    heroPosition: "top",
+  },
+  "nhl-area-code-blackout": {
+    hero:    NHL_Logo.src,
+    gallery: [NHL_Logo.src, NHL_Lookup.src, NHL_Lookup2.src, NHL_Logo2.src],
+    heroFit: "contain",
+  },
+  "astro-outlaw": {
+    hero:    AO_Game.src,
+    gallery: [AO_Game.src, AO_Shop.src, AO_NPC.src, AO_Enemy.src, AO_Enemy2.src],
+  },
+  reset: {
+    hero:    R_Title.src,
+    // gallery[0]=hero, then [i+1] pairs with section[i]:
+    // 1→Core Loop, 2→Towers, 3→Aspect Suits, 4→Rarity(text-only),
+    // 5→Projectiles, 6→Abilities(carousel), 7→Production
+    gallery: [
+      R_Title.src,         // [0] hero
+      R_Gameplay.src,      // [1] → "The Core Loop"
+      R_TowerUI.src,       // [2] → "Towers & the Aspects System"
+      R_Aspects.src,       // [3] → "Aspect Suits"
+      "",                  // [4] → "Aspect Rarity" (text-only)
+      R_TowerFiring.src,   // [5] → "Projectiles & How Aspects Shape Them"
+      "",                  // [6] → "Abilities" (carousel replaces image)
+      R_Enemies.src,       // [7] → "Production & Lessons Learned"
+    ],
+    heroFit: "contain",
+    abilityImages: resetAbilities,
+  },
+  "web-dev-fun": {
+    hero:    WD_Spiral.src,
+    gallery: [WD_Spiral.src, WD_Abstract.src],
+  },
+  "no-signal": {
+    hero:    NS_Menu.src,
+    gallery: [NS_Menu.src, NS_Background.src, NS_Win.src],
+  },
+};
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout
+  title="Blake Rossi — Portfolio"
+  description="Developer portfolio · Full-stack, game dev, product-minded."
+>
+  <!-- ── persistent adaptive header (fixed, z-100) ── -->
+  <HeaderAdaptive work={work} />
+
+  <!-- ── curved-text hero marquee ── -->
+  <HeroSection marqueeText="FULL-STACK ✦ GAME DEV ✦ PRODUCT-MINDED ✦ SHARP UX ✦ SMOOTH MOTION ✦ ELEGANT CODE ✦ " speed={0.6} curveAmount={200} />
+
+  <!-- ── scroll-down indicator (fades out on scroll) ── -->
+  <div class="scroll-indicator" id="scroll-indicator">
+    <span class="scroll-indicator__text">Scroll for work</span>
+    <svg class="scroll-indicator__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14M19 12l-7 7-7-7" />
+    </svg>
+  </div>
+
+  <!-- ── card grid (visible when data-state="grid") ── -->
+  <section id="card-grid" class="card-grid" aria-label="Project portfolio">
+    <!-- ── tech logo marquee (sticky above cards) ── -->
+    <div class="tech-marquee">
+      <TechMarquee client:visible />
+    </div>
+    <div class="scroll-stack" id="scroll-stack">
+      {work.map((item, i) => (
+        <div class="scroll-stack-item" data-color={item.themeColor} data-accent={item.themeAccent} style={`z-index: ${i + 1};`}>
+          <WorkCardMinimal
+            work={item}
+            heroImage={imageMap[item.slug]?.hero}
+            heroFit={imageMap[item.slug]?.heroFit}
+            heroPosition={imageMap[item.slug]?.heroPosition}
+            index={i}
+          />
+        </div>
+      ))}
+      <div class="scroll-stack-end"></div>
+    </div>
+  </section>
+
+  <!-- ── expanded detail panels (pre-rendered hidden; one shown at a time by JS) ── -->
+  <div id="detail-container" aria-live="polite">
+    {work.map((item) => (
+      <ProjectDetail
+        work={item}
+        images={imageMap[item.slug]?.gallery}
+        abilityImages={imageMap[item.slug]?.abilityImages}
+      />
+    ))}
+  </div>
+
+  <footer id="contact-cta" class="contact-cta" aria-label="Contact">
+    <div class="contact-cta__inner">
+      <p class="contact-cta__label">Let's work together</p>
+      <h2 class="contact-cta__heading">Get in touch</h2>
+      <div class="contact-cta__links">
+        <a href="mailto:blake.rossi13@email.com" class="contact-cta__btn">Email</a>
+        <a
+          href="https://linkedin.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="contact-cta__btn contact-cta__btn--ghost"
+        >LinkedIn</a>
+        <a
+          href="https://github.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="contact-cta__btn contact-cta__btn--ghost"
+        >GitHub</a>
+      </div>
+    </div>
+  </footer>
+</BaseLayout>

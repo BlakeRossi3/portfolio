@@ -1,0 +1,74 @@
+---
+type Link = { label: string; href: string };
+
+export type Props = {
+  title: string;
+  subtitle: string;
+  year: string;
+  tags: string[];
+  summary: string;
+  highlights: string[];
+  links?: Link[];
+  image?: string;
+};
+
+const { title, subtitle, year, tags, summary, highlights, links } = Astro.props;
+---
+
+<article data-spotlight class="work-card group rounded-2xl border border-white/10 bg-white/5 overflow-hidden">
+  <header class="flex flex-col gap-0">
+    {Astro.props.image ? (
+      <div class="relative w-full h-44 md:h-56 bg-neutral-900">
+        <img src={Astro.props.image} alt={title + " thumbnail"} class="object-cover w-full h-full" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+      </div>
+    ) : null}
+
+    <div class="p-6">
+      <div class="flex items-start justify-between gap-4">
+        <h3 class="text-xl md:text-2xl font-extrabold tracking-tight">{title}</h3>
+        <span class="text-sm text-white/60 whitespace-nowrap">{year}</span>
+      </div>
+      <p class="mt-1 text-sm text-white/60">{subtitle}</p>
+    </div>
+  </header>
+
+      <div class="p-4 pt-0 flex flex-wrap gap-3 work-tags">
+    {tags.map((t) => (
+      <span
+        data-tag={t.replace(/\W+/g, "-").toLowerCase()}
+        tabindex="0"
+        class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/30 text-white/80 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-white/20"
+      >
+        {t}
+      </span>
+    ))}
+  </div>
+
+
+  <div class="p-6 pt-2">
+    <p class="text-sm text-white/80 leading-relaxed">{summary}</p>
+
+    <ul class="mt-4 space-y-3 text-sm text-white/75">
+    {highlights.map((h) => (
+      <li class="flex gap-3 items-start">
+        <span class="mt-1 h-2 w-2 rounded-full bg-white/60"></span>
+        <span>{h}</span>
+      </li>
+    ))}
+  </ul>
+    {links?.length ? (
+      <div class="mt-6 flex flex-wrap gap-3">
+        {links.map((l) => (
+          <a
+            href={l.href}
+            class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 to-pink-500 px-4 py-2 text-sm text-white font-semibold shadow-sm hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          >
+            {l.label}
+            <span aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    ) : null}
+  </div>
+</article>

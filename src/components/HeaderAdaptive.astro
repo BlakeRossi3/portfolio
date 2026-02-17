@@ -1,0 +1,77 @@
+---
+import type { WorkItem } from "../data/work";
+
+interface Props {
+  /** Full array of work items — one header state is rendered per project */
+  work: WorkItem[];
+}
+
+const { work } = Astro.props;
+---
+
+<header
+  id="adaptive-header"
+  class="header"
+  role="banner"
+  aria-label="Site header"
+>
+  <!-- ── ambient floating particles (purely decorative) ── -->
+  <div class="header-ambient" aria-hidden="true">
+    <span class="ambient-dot" style="--x:8%;  --y:55%; --delay:0s;   --dur:6s;"></span>
+    <span class="ambient-dot" style="--x:78%; --y:28%; --delay:1.4s; --dur:7.5s;"></span>
+    <span class="ambient-dot" style="--x:50%; --y:72%; --delay:2.8s; --dur:5.8s;"></span>
+    <span class="ambient-dot" style="--x:25%; --y:18%; --delay:0.7s; --dur:8.2s;"></span>
+    <span class="ambient-dot" style="--x:65%; --y:60%; --delay:3.5s; --dur:6.9s;"></span>
+
+    <!-- Tiny drifting spaceship SVG -->
+    <svg
+      class="ambient-ship"
+      style="--x:72%; --y:48%; --delay:2s; --dur:16s;"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <polygon points="12,1 21,20 12,15 3,20" fill="currentColor" opacity="0.6" />
+      <polygon points="12,6 17,17 12,13 7,17" fill="currentColor" opacity="0.3" />
+    </svg>
+  </div>
+
+  <!-- ── per-project colour tint layers (opacity animated by JS) ── -->
+  {work.map((p) => (
+    <div
+      class="header-tint"
+      data-tint={p.slug}
+      style={`background: ${p.themeColor};`}
+      aria-hidden="true"
+    ></div>
+  ))}
+
+  <!-- ── back button (hidden until a project is expanded) ── -->
+  <button
+    id="header-back-btn"
+    class="header-back"
+    aria-label="Return to project list"
+    data-action="close"
+  >
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span>Back</span>
+  </button>
+
+  <!-- ── content: default intro + one state per project ── -->
+  <div class="header-inner">
+    <!-- One state per project (swapped in by JS on card click) -->
+    {work.map((p) => (
+      <div
+        id={`header-${p.slug}`}
+        class="header-state"
+        data-project={p.slug}
+      >
+        <div class="header-label" style={`color: ${p.themeAccent};`}>{p.year}</div>
+        <h1 class="header-name">{p.title}</h1>
+        <p class="header-tagline" style={`color: ${p.themeAccent};`}>{p.subtitle}</p>
+      </div>
+    ))}
+  </div>
+</header>

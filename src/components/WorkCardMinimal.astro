@@ -1,0 +1,76 @@
+---
+import type { WorkItem } from "../data/work";
+
+interface Props {
+  /** Full work-item data object */
+  work: WorkItem;
+  /** Hero image src string (Vite-resolved URL from a static import's .src) */
+  heroImage?: string;
+  /** CSS object-fit override for the hero image (default "cover") */
+  heroFit?: string;
+  /** CSS object-position override for the hero image */
+  heroPosition?: string;
+  /** Card index in the grid — drives the initial stagger delay */
+  index: number;
+}
+
+const { work, heroImage, heroFit, heroPosition, index } = Astro.props;
+
+/** Accent category label (first tag) */
+const primaryTag = work.tags[0] ?? "Project";
+/** Tech-stack pills shown below the summary (skip the first — it's the label) */
+const visiblePills = work.tags.slice(1, 4);
+const pillRemainder = work.tags.length - 4; // 1 label + 3 pills
+---
+
+<article
+  class={`card ${heroImage ? "" : "card--no-image"}`}
+  data-card={work.slug}
+  data-spotlight
+  tabindex="0"
+  role="button"
+  aria-label={`Open ${work.title} project details`}
+  style={`
+    --project-color: ${work.themeColor};
+    --project-accent: ${work.themeAccent};
+    --card-delay: ${index * 90}ms;
+  `}
+>
+  <!-- Visual panel (left side on desktop) -->
+  <div
+    class="card__visual"
+    style={`background: linear-gradient(135deg, ${work.themeColor}CC, ${work.themeAccent}55);`}
+  >
+    {heroImage && (
+      <img
+        src={heroImage}
+        alt=""
+        class="card__img"
+        loading="lazy"
+        style={[
+          heroFit && `object-fit:${heroFit}`,
+          heroPosition && `object-position:${heroPosition}`,
+        ].filter(Boolean).join(";")}
+      />
+    )}
+  </div>
+
+  <!-- Content panel (right side on desktop) -->
+  <div class="card__body">
+    <span class="card__tag">{primaryTag}</span>
+    <h3 class="card__title">{work.title}</h3>
+    <span class="card__subtitle">{work.subtitle}</span>
+    <p class="card__summary">{work.summary}</p>
+
+    <div class="card__pills">
+      {visiblePills.map((tag) => (
+        <span class="card__pill">{tag}</span>
+      ))}
+      {pillRemainder > 0 && (
+        <span class="card__pill card__pill--more">+{pillRemainder}</span>
+      )}
+    </div>
+
+    <span class="card__year">{work.year}</span>
+  </div>
+</article>

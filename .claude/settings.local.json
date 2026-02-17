@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(stat:*)",
+      "Bash(tree:*)",
+      "Bash(npx astro build)",
+      "Bash(dir:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run build:*)",
+      "Bash(powershell -File:*)",
+      "Bash(cmd /c \"dir /s c:\\\\Users\\\\blake\\\\OneDrive\\\\Documents\\\\repos\\\\portfolio\\\\src\\\\assets\\\\Reset\"\")"
+    ]
+  }
+}

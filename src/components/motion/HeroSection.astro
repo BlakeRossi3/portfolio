@@ -1,0 +1,148 @@
+---
+/**
+ * HeroSection — full-viewport intro with name, tagline, description,
+ * and a curved-text marquee as a decorative accent band.
+ */
+interface Props {
+  marqueeText?: string;
+  speed?: number;
+  curveAmount?: number;
+  direction?: "left" | "right";
+  interactive?: boolean;
+}
+
+const {
+  marqueeText = "FULL-STACK ✦ GAME DEV ✦ PRODUCT-MINDED ✦ ",
+  speed = 0.6,
+  curveAmount = 200,
+  direction = "left",
+  interactive = true,
+} = Astro.props;
+
+const pathD = `M-100,40 Q500,${40 + curveAmount} 1540,40`;
+---
+
+<section class="hero" data-hero>
+  <div class="hero__top">
+    <span class="hero__label">Portfolio</span>
+    <h1 class="hero__name">Blake Rossi</h1>
+  </div>
+
+  <div
+    class="hero__marquee"
+    data-curved-loop
+    data-speed={speed}
+    data-direction={direction}
+    data-interactive={interactive}
+    style="visibility:hidden; cursor:grab;"
+  >
+    <svg class="curved-loop-svg" viewBox="0 0 1440 120">
+      <text data-measure xml:space="preserve"
+            style="visibility:hidden;opacity:0;pointer-events:none;">
+        {marqueeText + "\u00A0"}
+      </text>
+
+      <defs>
+        <path data-curve-path d={pathD} fill="none" stroke="transparent" />
+      </defs>
+
+      <text font-weight="bold" xml:space="preserve">
+        <textPath data-text-path href="" startOffset="0" xml:space="preserve">
+          {marqueeText + "\u00A0"}
+        </textPath>
+      </text>
+    </svg>
+  </div>
+
+  <div class="hero__bottom">
+    <p class="hero__tagline">Full-stack · Game Dev · Product-minded</p>
+    <p class="hero__desc">
+      Developer focused on sharp UX, smooth motion systems, and elegant engineering —
+      from AI tooling to playable game prototypes.
+    </p>
+  </div>
+</section>
+
+<script>
+  // ── curved-loop driver (vanilla, no React) ────────────────────────────────
+  document.querySelectorAll<HTMLElement>("[data-curved-loop]").forEach((jacket) => {
+    const svg       = jacket.querySelector("svg")!;
+    const measure   = svg.querySelector<SVGTextElement>("[data-measure]")!;
+    const curvePath = svg.querySelector<SVGPathElement>("[data-curve-path]")!;
+    const textPath  = svg.querySelector<SVGTextPathElement>("[data-text-path]")!;
+
+    const speed       = Number(jacket.dataset.speed) || 2;
+    const interactive = jacket.dataset.interactive !== "false";
+    let   dir: "left" | "right" = (jacket.dataset.direction as "left" | "right") || "left";
+
+    // Give the path a unique id so the textPath can reference it
+    const uid = "cl-" + Math.random().toString(36).slice(2, 8);
+    curvePath.id = uid;
+    textPath.setAttribute("href", `#${uid}`);
+
+    // Measure one repetition of the text
+    const spacing = measure.getComputedTextLength();
+    if (!spacing) return;
+
+    // Fill enough copies to cover the full 1 440-wide viewBox + wrapping buffer
+    const copies = Math.ceil(1800 / spacing) + 2;
+    const baseText = measure.textContent || "";
+    textPath.textContent = Array(copies).fill(baseText).join("");
+
+    // Set initial offset and reveal
+    let offset = -spacing;
+    textPath.setAttribute("startOffset", offset + "px");
+    jacket.style.visibility = "visible";
+
+    // ── animation loop ──────────────────────────────────────────────────────
+    let dragging = false;
+    let lastX    = 0;
+    let vel      = 0;
+
+    function wrap(v: number) {
+      if (v <= -spacing) v += spacing;
+      if (v > 0) v -= spacing;
+      return v;
+    }
+
+    function step() {
+      if (!dragging) {
+        const delta = dir === "right" ? speed : -speed;
+        offset = wrap(offset + delta);
+        textPath.setAttribute("startOffset", offset + "px");
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+
+    // ── drag interaction ────────────────────────────────────────────────────
+    if (interactive) {
+      jacket.addEventListener("pointerdown", (e: PointerEvent) => {
+        dragging = true;
+        lastX = e.clientX;
+        vel = 0;
+        jacket.setPointerCapture(e.pointerId);
+        jacket.style.cursor = "grabbing";
+      });
+
+      jacket.addEventListener("pointermove", (e: PointerEvent) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        lastX = e.clientX;
+        vel = dx;
+        offset = wrap(offset + dx);
+        textPath.setAttribute("startOffset", offset + "px");
+      });
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        dir = vel > 0 ? "right" : "left";
+        jacket.style.cursor = "grab";
+      };
+
+      jacket.addEventListener("pointerup", endDrag);
+      jacket.addEventListener("pointerleave", endDrag);
+    }
+  });
+</script>

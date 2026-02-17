@@ -1,0 +1,88 @@
+.ability-carousel {
+  width: 100%;
+  max-width: 340px;
+}
+
+.ability-carousel__viewport {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 2rem 1.5rem;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.ability-carousel__viewport:active {
+  cursor: grabbing;
+}
+
+.ability-carousel__slide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  user-select: none;
+}
+
+.ability-carousel__icon-wrap {
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 40px rgba(74, 222, 128, 0.08);
+}
+
+.ability-carousel__icon {
+  width: 68px;
+  height: 68px;
+  image-rendering: auto;
+}
+
+.ability-carousel__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.ability-carousel__desc {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.58);
+  line-height: 1.6;
+  margin: 0;
+  max-width: 280px;
+}
+
+.ability-carousel__dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.ability-carousel__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 200ms, transform 200ms;
+}
+
+.ability-carousel__dot.active {
+  transform: scale(1.35);
+}

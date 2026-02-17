@@ -1,0 +1,158 @@
+---
+import type { WorkItem } from "../data/work";
+import AbilityCarousel from "./AbilityCarousel";
+import type { AbilityItem } from "./AbilityCarousel";
+
+interface Props {
+  /** Full work-item data object */
+  work: WorkItem;
+  /** Gallery image src strings (Vite-resolved URLs).  Empty → gradient placeholder shown. */
+  images?: string[];
+  /** Ability carousel items — passed only for projects that use type:"carousel" sections */
+  abilityImages?: AbilityItem[];
+}
+
+const { work, images = [], abilityImages } = Astro.props;
+---
+
+<section
+  id={`detail-${work.slug}`}
+  class="detail"
+  data-detail={work.slug}
+  aria-label={`${work.title} project details`}
+  style={`--project-color: ${work.themeColor}; --project-accent: ${work.themeAccent};`}
+>
+  <!-- Coloured wash behind everything — tinted by themeColor -->
+  <div class="detail__wash" aria-hidden="true"></div>
+
+  <!-- Close button (fixed top-right; stays put while content scrolls) -->
+  <button class="detail__close" data-action="close" aria-label={`Close ${work.title}`}>
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M4 4l10 10M14 4 4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </svg>
+  </button>
+
+  <!-- ── gallery or gradient placeholder ── -->
+  {images.length > 0 ? (
+    <div class="detail__gallery">
+      {images.slice(0, 3).map((src, i) => (
+        <div class="detail__img-wrap" style={`--img-delay: ${i * 90}ms;`}>
+          <img
+            src={src}
+            alt={`${work.title} — screenshot ${i + 1}`}
+            class="detail__img"
+            loading="lazy"
+          />
+        </div>
+      ))}
+    </div>
+  ) : (
+    <!-- Placeholder for projects that have no image assets -->
+    <div class="detail__no-gallery">
+      <div
+        class="detail__no-gallery-inner"
+        style={`background: linear-gradient(135deg, ${work.themeColor}44, ${work.themeAccent}22);`}
+      >
+        <div
+          class="detail__no-gallery-shape"
+          style={`border-color: ${work.themeAccent}55;`}
+        ></div>
+      </div>
+    </div>
+  )}
+
+  <!-- ── written content ── -->
+  <div class="detail__content">
+    <!-- meta row: year + tag pills -->
+    <div class="detail__meta">
+      <span class="detail__year">{work.year}</span>
+      <div class="detail__tags">
+        {work.tags.map((t) => (
+          <span class="detail__tag">{t}</span>
+        ))}
+      </div>
+    </div>
+
+    <h2 class="detail__title">{work.title}</h2>
+    <p class="detail__subtitle">{work.subtitle}</p>
+    <p class="detail__summary">{work.summary}</p>
+
+    <!-- highlights list -->
+    <ul class="detail__highlights" aria-label="Key highlights">
+      {work.highlights.map((h) => (
+        <li class="detail__highlight">
+          <span class="detail__bullet" aria-hidden="true"></span>
+          <span>{h}</span>
+        </li>
+      ))}
+    </ul>
+
+    <!-- link buttons -->
+    {work.links && work.links.length > 0 && (
+      <div class="detail__links">
+        {work.links.map((l) => (
+          <a
+            href={l.href}
+            class="detail__link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {l.label}
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+              <path
+                d="M2.5 10.5l8-8M10.5 2.5H4.5M10.5 2.5v6"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <!-- ── editorial sections (image + text deep-dive) ── -->
+  {work.sections && work.sections.length > 0 && (
+    <div class="detail__sections">
+      {work.sections.map((section, i) => {
+        const img = images[i + 1]; // pair with gallery images; skip hero at [0]
+        const isCarousel = section.type === "carousel" && abilityImages;
+        return isCarousel ? (
+          <div class="detail__section">
+            <div class="detail__section__text">
+              <h3 class="detail__section__title">{section.title}</h3>
+              <p class="detail__section__body">{section.body}</p>
+            </div>
+            <div class="detail__section__carousel-wrap">
+              <AbilityCarousel
+                client:visible
+                items={abilityImages}
+                accentColor={work.themeAccent}
+              />
+            </div>
+          </div>
+        ) : (
+          <div class={`detail__section ${img ? "" : "detail__section--text-only"}`}>
+            {img && (
+              <div class="detail__section__img-wrap">
+                <img
+                  src={img}
+                  alt={section.title}
+                  class="detail__section__img"
+                  style={section.imgFit ? `object-fit: ${section.imgFit};` : undefined}
+                  loading="lazy"
+                />
+              </div>
+            )}
+            <div class="detail__section__text">
+              <h3 class="detail__section__title">{section.title}</h3>
+              <p class="detail__section__body">{section.body}</p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  )}
+</section>

@@ -1,23 +1,43 @@
+---
+import "../styles/global.css";
+import LightRaysBackground from "../components/motion/LightRaysBackground.astro";
+
+const { title = "Blake Rossi — Portfolio", description = "Developer portfolio" } = Astro.props;
+---
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+    <!-- Google Fonts: Syne (display) + Space Grotesk (sans) + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="min-h-screen bg-neutral-950 text-neutral-100 antialiased overflow-x-hidden">
+    <!-- Light-ray WebGL background (z -3, behind everything) -->
+    <LightRaysBackground />
+
+    <!-- Ambient background layers (fixed, decorative) -->
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div id="page-gradient" aria-hidden="true"></div>
+
+    <!-- Single-page app root.  data-state ("grid" | "expanded") is toggled by client.js -->
+    <div id="app" data-state="grid">
+      <slot />
+    </div>
+
+    <!-- Client script — bare <script> in a layout is Vite-processed and runs page-wide -->
+    <script>
+      import "../scripts/client.js";
+    </script>
+  </body>
+</html>
