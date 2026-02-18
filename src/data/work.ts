@@ -143,11 +143,11 @@ export const work: WorkItem[] = [
       "Contributed to the Aspects system — modular, order-dependent tower upgrades across three suits (Archer, Mage, Tech)",
       "Worked in Godot 4.4 with C#/.NET, picking up the engine from scratch alongside the team",
       "Practiced structured production processes with sprints, standups, and retrospectives across a multi-month dev cycle",
-      "Rarity tiers (Common → Legendary) with tuned drop rates that shift across 20+ rounds of play",
+      "Aspect Rarity tiers (Common → Legendary) with tuned drop rates that shift across infinite rounds of play",
     ],
     links: [{ label: "Prototype", href: "https://example.com" }],
-    themeColor: "#14532d", // green-950 — dark undergrowth
-    themeAccent: "#4ade80", // green-400 — toxic glow
+    themeColor: "#14532d",
+    themeAccent: "#4ade80",
     sections: [
       {
         title: "The Core Loop",
@@ -178,7 +178,7 @@ export const work: WorkItem[] = [
       },
       {
         title: "Production & Lessons Learned",
-        body: "We ran structured sprints, standups, and retrospectives throughout the project. The biggest setback was losing a core team member partway through the semester — it cost us roughly two weeks of development on key systems and forced us to redistribute work on the fly. The most salient lesson: when you lose people, you have to be aggressive about recovering. We also learned that engine choice matters enormously — Godot let us move faster than Unity would have, even though we were less comfortable with it starting out. The game shipped with a strong foundation, and the team is continuing development.",
+        body: "We ran structured sprints, standups, and retrospectives throughout the project. The biggest setback was losing a core team member partway through the semester — it cost us roughly two weeks of development on key systems and forced us to redistribute work on the fly. The most salient lesson: when you lose people, you have to be aggressive about recovering. We also learned that engine choice matters enormously — Godot let us move faster than Unity would have, even though we were less comfortable with it starting out. The game was completed with a strong foundation, and the team is continuing development.",
       },
     ],
   },
@@ -194,7 +194,7 @@ export const work: WorkItem[] = [
       "A space-pirate adventure game built by a six-person team. Players explore alien planets to gather resources " +
       "and upgrade their ship, then fight through waves of enemies in bullet-hell-style space combat to reach the ultimate treasure.",
     highlights: [
-      "Built planet exploration stages with resource gathering and traversal mechanics",
+      "Built planet exploration stage with resource gathering and traversal mechanics",
       "Implemented the in-game shop UI and menu flow end-to-end",
       "Collaborated across a six-person team (Indiecisive) with consistent sprint cadence",
       "Dual-mode gameplay loop: calm planet exploration → frantic bullet-hell combat",

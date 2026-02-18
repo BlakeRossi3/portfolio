@@ -8,7 +8,8 @@
       "Bash(npm install:*)",
       "Bash(npm run build:*)",
       "Bash(powershell -File:*)",
-      "Bash(cmd /c \"dir /s c:\\\\Users\\\\blake\\\\OneDrive\\\\Documents\\\\repos\\\\portfolio\\\\src\\\\assets\\\\Reset\"\")"
+      "Bash(cmd /c \"dir /s c:\\\\Users\\\\blake\\\\OneDrive\\\\Documents\\\\repos\\\\portfolio\\\\src\\\\assets\\\\Reset\"\")",
+      "Bash(git push:*)"
     ]
   }
 }
